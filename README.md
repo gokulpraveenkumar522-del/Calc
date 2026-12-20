@@ -1,32 +1,43 @@
 # Ex.06 Design of a Standard Calculator
-## Date:
 
-## AIM:
-To design a web application for a standard calculator with minimum five operations using JavaScript.
+**Date:** 20-12-2026  
+**Name:** Gokul S.P  
+**Register Number:** 26019369
 
-## DESIGN STEPS:
+---
+
+## AIM
+
+To design and build an interactive standard calculator web application supporting eight arithmetic and quick-math operations using HTML, CSS, and JavaScript inside a Django project.
+
+## DESIGN STEPS
 
 ### Step 1:
-Clone the github repository and create Django admin interface.
+Fork and clone the starter repository (`selvasachein/Calc`) and create the Django project (`calc`) with app `calculator`.
 
 ### Step 2:
-Change settings.py file to allow request from all hosts.
+Configure `settings.py` with `ALLOWED_HOSTS = ['*']`, register `calculator` in `INSTALLED_APPS`, and point `TEMPLATES` to `calculator/static`.
 
 ### Step 3:
-Use CSS for creating attractive colors.
+Map the root URL in `urls.py` to `views.calculator_home` rendering `calc.html`.
 
 ### Step 4:
-Write JavaScript program for implementing five different operations.
+Style the interface using a warm sand background, dark obsidian calculator chassis, terracotta operator keys, sage-teal equals key, and Google Fonts (`Sora` and `Fira Code`).
 
 ### Step 5:
-Validate the HTML and CSS code.
+Implement JavaScript logic for eight operations (`+`, `−`, `×`, `÷`, `MOD`, `xʸ`, `x²`, `√x`), safe divide-by-zero handling, keyboard shortcuts, and a live Session Tape history panel.
 
 ### Step 6:
-Publish the website in Localhost.
+Validate the layout and functionality across click and keyboard interactions in the browser.
 
-## PROGRAM :
+## PROGRAM
 
-## OUTPUT:
+Full source code is located in [`calc/calculator/static/calc.html`](calc/calculator/static/calc.html) with the Django project files in [`calc/`](calc/).
 
-## RESULT:
-The program for designing a standard calculator using HTML, CSS and JavaScript is executed successfully.
+## OUTPUT
+
+![Precision Desk Calculator Output](output_calc.png)
+
+## RESULT
+
+The Precision Desk Calculator web application using HTML, CSS, JavaScript, and Django was successfully created and verified with eight working operations and a live calculation history tape.
