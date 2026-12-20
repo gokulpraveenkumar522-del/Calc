@@ -1,1 +1,588 @@
-<!-- placeholder -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Precision Desk Calculator | Gokul S.P (26019369)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-warm: #f5efe6;
+      --bg-accent: #e9dfd0;
+      --chassis: #1c1917;
+      --chassis-edge: #292524;
+      --screen-bg: #111312;
+      --screen-ink: #f7f4ee;
+      --screen-muted: #9ca3af;
+      --key-num: #faf7f2;
+      --key-num-ink: #1c1917;
+      --key-util: #3f3a36;
+      --key-util-ink: #f5efe6;
+      --key-op: #ea580c;
+      --key-op-ink: #fff7ed;
+      --key-eq: #0f766e;
+      --key-eq-ink: #f0fdfa;
+      --key-sci: #2e2a27;
+      --key-sci-ink: #fdba74;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 18%, #fde6d2 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, #d5ebe8 0%, transparent 48%),
+        linear-gradient(160deg, var(--bg-warm) 0%, var(--bg-accent) 100%);
+      color: #1c1917;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.65rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #1c1917;
+    }
+
+    .page-header p {
+      color: #57534e;
+      font-size: 0.92rem;
+      margin-top: 0.25rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(310px, 370px) minmax(240px, 280px);
+      gap: 1.25rem;
+      align-items: stretch;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .calc-chassis {
+      background: linear-gradient(180deg, #24201e 0%, var(--chassis) 100%);
+      border: 1px solid #3a3430;
+      border-radius: 1.6rem;
+      padding: 1.25rem;
+      box-shadow: 0 26px 50px -22px rgba(28, 25, 23, 0.55);
+    }
+
+    .screen {
+      background: var(--screen-bg);
+      border: 1px solid #2e2c2a;
+      border-radius: 1rem;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+      text-align: right;
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .screen-expr {
+      color: var(--screen-muted);
+      font-size: 0.82rem;
+      min-height: 1.25rem;
+      word-break: break-all;
+    }
+
+    .screen-value {
+      color: var(--screen-ink);
+      font-size: clamp(1.9rem, 4vw, 2.35rem);
+      font-weight: 600;
+      line-height: 1.3;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      white-space: nowrap;
+      padding-bottom: 2px;
+    }
+
+    .screen-value.error {
+      color: #fb923c;
+      font-size: 1.25rem;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.62rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 0.85rem;
+      height: 54px;
+      font-family: 'Sora', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-num { background: var(--key-num); color: var(--key-num-ink); }
+    .btn-util { background: var(--key-util); color: var(--key-util-ink); }
+    .btn-op { background: var(--key-op); color: var(--key-op-ink); font-size: 1.25rem; }
+    .btn-eq { background: var(--key-eq); color: var(--key-eq-ink); font-size: 1.3rem; }
+    .btn-sci {
+      background: var(--key-sci);
+      color: var(--key-sci-ink);
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      height: 44px;
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    .tape-panel {
+      background: rgba(255, 253, 249, 0.9);
+      border: 1px solid #dfd6c8;
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      box-shadow: 0 18px 36px -22px rgba(28, 25, 23, 0.28);
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(8px);
+    }
+
+    .tape-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e7dfd2;
+      margin-bottom: 0.75rem;
+    }
+
+    .tape-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1c1917;
+    }
+
+    .clear-tape {
+      background: transparent;
+      border: 1px solid #d6ccbc;
+      color: #57534e;
+      font-family: 'Sora', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+
+    .clear-tape:hover {
+      background: #fef2e8;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .tape-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 290px;
+    }
+
+    .tape-item {
+      background: #fff;
+      border: 1px solid #ede6da;
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.75rem;
+      font-family: 'Fira Code', monospace;
+      text-align: right;
+    }
+
+    .tape-item .t-expr {
+      font-size: 0.72rem;
+      color: #78716c;
+    }
+
+    .tape-item .t-res {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #0f766e;
+    }
+
+    .tape-empty {
+      color: #78716c;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-top: 0.5rem;
+    }
+
+    .ops-summary {
+      margin-top: 0.9rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #e7dfd2;
+      font-size: 0.74rem;
+      color: #57534e;
+      line-height: 1.5;
+    }
+
+    .ops-summary strong {
+      color: #1c1917;
+    }
+
+    footer {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #57534e;
+    }
+
+    footer .ref {
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      color: #9a3412;
+    }
+
+    @media (max-width: 680px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        max-width: 390px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <span class="pill-tag">Ex.06 &middot; Web Utility Lab</span>
+    <h1>Precision Desk Calculator</h1>
+    <p>Eight operations with live calculation tape &amp; full keyboard input</p>
+  </header>
+
+  <main class="workspace">
+    <section class="calc-chassis" aria-label="Calculator">
+      <div class="screen" aria-live="polite">
+        <div id="exprDisplay" class="screen-expr">Ready</div>
+        <div id="mainDisplay" class="screen-value">0</div>
+      </div>
+
+      <div class="keypad">
+        <!-- Quick-math row -->
+        <button class="btn btn-sci" data-action="sqrt" title="Square Root">&radic;x</button>
+        <button class="btn btn-sci" data-action="square" title="Square">x&sup2;</button>
+        <button class="btn btn-sci" data-op="^" title="Power">x&#696;</button>
+        <button class="btn btn-sci" data-op="%" title="Modulo / Remainder">MOD</button>
+
+        <!-- Utility & divide -->
+        <button class="btn btn-util" data-action="clear">AC</button>
+        <button class="btn btn-util" data-action="backspace">&#9003;</button>
+        <button class="btn btn-util" data-action="sign">&plusmn;</button>
+        <button class="btn btn-op" data-op="/">&divide;</button>
+
+        <!-- Row 7 8 9 -->
+        <button class="btn btn-num" data-digit="7">7</button>
+        <button class="btn btn-num" data-digit="8">8</button>
+        <button class="btn btn-num" data-digit="9">9</button>
+        <button class="btn btn-op" data-op="*">&times;</button>
+
+        <!-- Row 4 5 6 -->
+        <button class="btn btn-num" data-digit="4">4</button>
+        <button class="btn btn-num" data-digit="5">5</button>
+        <button class="btn btn-num" data-digit="6">6</button>
+        <button class="btn btn-op" data-op="-">&minus;</button>
+
+        <!-- Row 1 2 3 -->
+        <button class="btn btn-num" data-digit="1">1</button>
+        <button class="btn btn-num" data-digit="2">2</button>
+        <button class="btn btn-num" data-digit="3">3</button>
+        <button class="btn btn-op" data-op="+">+</button>
+
+        <!-- Bottom row -->
+        <button class="btn btn-num span-2" data-digit="0">0</button>
+        <button class="btn btn-num" data-action="dot">.</button>
+        <button class="btn btn-eq" data-action="equals">=</button>
+      </div>
+    </section>
+
+    <aside class="tape-panel" aria-label="Calculation History">
+      <div class="tape-header">
+        <h2>Session Tape</h2>
+        <button id="clearTapeBtn" class="clear-tape" type="button">Clear</button>
+      </div>
+      <ul id="tapeList" class="tape-list">
+        <li class="tape-empty">No entries yet. Perform any calculation to log it here.</li>
+      </ul>
+      <div class="ops-summary">
+        <strong>Supported Ops:</strong> Add (+), Subtract (&minus;), Multiply (&times;), Divide (&divide;), Remainder (MOD), Power (x&#696;), Square (x&sup2;), Square Root (&radic;x).<br>
+        <strong>Tip:</strong> Keyboard keys 0&ndash;9, +, -, *, /, Enter, Backspace &amp; Esc all work.
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    &copy; 2026 <strong>Gokul S.P</strong> &middot; Ref No: <span class="ref">26019369</span> &middot; Saveetha Engineering College
+  </footer>
+
+  <script>
+    const mainDisplay = document.getElementById('mainDisplay');
+    const exprDisplay = document.getElementById('exprDisplay');
+    const tapeList = document.getElementById('tapeList');
+    const clearTapeBtn = document.getElementById('clearTapeBtn');
+
+    let current = '0';
+    let previous = null;
+    let operator = null;
+    let resetNext = false;
+    let hasError = false;
+    const history = [];
+
+    const opSymbols = {
+      '+': '+',
+      '-': '−',
+      '*': '×',
+      '/': '÷',
+      '%': 'MOD',
+      '^': '^'
+    };
+
+    function formatNumber(num) {
+      if (!Number.isFinite(num)) return null;
+      const rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+      return String(rounded);
+    }
+
+    function updateScreen() {
+      mainDisplay.textContent = current;
+      mainDisplay.classList.toggle('error', hasError);
+      if (previous !== null && operator) {
+        exprDisplay.textContent = `${previous} ${opSymbols[operator] || operator}`;
+      } else if (!hasError && exprDisplay.textContent === '') {
+        exprDisplay.textContent = 'Ready';
+      }
+    }
+
+    function pushTape(expression, result) {
+      history.unshift({ expression, result });
+      if (history.length > 10) history.pop();
+      renderTape();
+    }
+
+    function renderTape() {
+      if (history.length === 0) {
+        tapeList.innerHTML = '<li class="tape-empty">No entries yet. Perform any calculation to log it here.</li>';
+        return;
+      }
+      tapeList.innerHTML = history
+        .map(item => `<li class="tape-item"><div class="t-expr">${item.expression}</div><div class="t-res">= ${item.result}</div></li>`)
+        .join('');
+    }
+
+    function setError(message) {
+      current = message;
+      previous = null;
+      operator = null;
+      resetNext = true;
+      hasError = true;
+      exprDisplay.textContent = 'Math Error';
+      updateScreen();
+    }
+
+    function clearAll() {
+      current = '0';
+      previous = null;
+      operator = null;
+      resetNext = false;
+      hasError = false;
+      exprDisplay.textContent = 'Ready';
+      updateScreen();
+    }
+
+    function inputDigit(d) {
+      if (hasError || resetNext) {
+        current = d;
+        resetNext = false;
+        hasError = false;
+      } else {
+        current = current === '0' ? d : current + d;
+      }
+      updateScreen();
+    }
+
+    function inputDot() {
+      if (hasError || resetNext) {
+        current = '0.';
+        resetNext = false;
+        hasError = false;
+      } else if (!current.includes('.')) {
+        current += '.';
+      }
+      updateScreen();
+    }
+
+    function backspace() {
+      if (hasError || resetNext) {
+        clearAll();
+        return;
+      }
+      current = current.length > 1 ? current.slice(0, -1) : '0';
+      updateScreen();
+    }
+
+    function toggleSign() {
+      if (hasError || current === '0') return;
+      current = current.startsWith('-') ? current.slice(1) : '-' + current;
+      updateScreen();
+    }
+
+    function compute(a, b, op) {
+      switch (op) {
+        case '+': return a + b;
+        case '-': return a - b;
+        case '*': return a * b;
+        case '/': return b === 0 ? NaN : a / b;
+        case '%': return b === 0 ? NaN : a % b;
+        case '^': return Math.pow(a, b);
+        default: return b;
+      }
+    }
+
+    function chooseOperator(nextOp) {
+      if (hasError) return;
+      const value = parseFloat(current);
+      if (previous !== null && operator && !resetNext) {
+        const res = compute(parseFloat(previous), value, operator);
+        const formatted = formatNumber(res);
+        if (formatted === null) {
+          setError('Cannot divide by 0');
+          return;
+        }
+        pushTape(`${previous} ${opSymbols[operator]} ${current}`, formatted);
+        previous = formatted;
+        current = formatted;
+      } else {
+        previous = current;
+      }
+      operator = nextOp;
+      resetNext = true;
+      updateScreen();
+    }
+
+    function evaluateEquals() {
+      if (hasError || previous === null || !operator) return;
+      const left = parseFloat(previous);
+      const right = parseFloat(current);
+      const raw = compute(left, right, operator);
+      const formatted = formatNumber(raw);
+      if (formatted === null) {
+        setError('Cannot divide by 0');
+        return;
+      }
+      const exprText = `${previous} ${opSymbols[operator]} ${current}`;
+      exprDisplay.textContent = `${exprText} =`;
+      pushTape(exprText, formatted);
+      current = formatted;
+      previous = null;
+      operator = null;
+      resetNext = true;
+      updateScreen();
+    }
+
+    function applyUnary(type) {
+      if (hasError) return;
+      const val = parseFloat(current);
+      if (type === 'sqrt') {
+        if (val < 0) {
+          setError('Invalid input');
+          return;
+        }
+        const formatted = formatNumber(Math.sqrt(val));
+        const expr = `√(${current})`;
+        exprDisplay.textContent = `${expr} =`;
+        pushTape(expr, formatted);
+        current = formatted;
+        resetNext = true;
+        updateScreen();
+      } else if (type === 'square') {
+        const formatted = formatNumber(val * val);
+        const expr = `(${current})²`;
+        exprDisplay.textContent = `${expr} =`;
+        pushTape(expr, formatted);
+        current = formatted;
+        resetNext = true;
+        updateScreen();
+      }
+    }
+
+    document.querySelector('.keypad').addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.digit !== undefined) inputDigit(btn.dataset.digit);
+      else if (btn.dataset.op) chooseOperator(btn.dataset.op);
+      else if (btn.dataset.action === 'clear') clearAll();
+      else if (btn.dataset.action === 'backspace') backspace();
+      else if (btn.dataset.action === 'dot') inputDot();
+      else if (btn.dataset.action === 'sign') toggleSign();
+      else if (btn.dataset.action === 'equals') evaluateEquals();
+      else if (btn.dataset.action === 'sqrt' || btn.dataset.action === 'square') applyUnary(btn.dataset.action);
+    });
+
+    clearTapeBtn.addEventListener('click', () => {
+      history.length = 0;
+      renderTape();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (/^[0-9]$/.test(e.key)) inputDigit(e.key);
+      else if (e.key === '.') inputDot();
+      else if (['+', '-', '*', '/', '%', '^'].includes(e.key)) chooseOperator(e.key);
+      else if (e.key === 'Enter' || e.key === '=') {
+        e.preventDefault();
+        evaluateEquals();
+      } else if (e.key === 'Backspace') backspace();
+      else if (e.key === 'Escape') clearAll();
+    });
+  </script>
+</body>
+</html>
