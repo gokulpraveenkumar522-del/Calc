@@ -136,7 +136,7 @@ Full source code is located in [`calc/calculator/static/calc.html`](calc/calcula
 
 ## OUTPUT
 
-
+![Standard Calculator Output](output_calc.png)
 
 ## RESULT
 
